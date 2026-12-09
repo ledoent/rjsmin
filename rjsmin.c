@@ -709,6 +709,16 @@ EXT_INIT_FUNC {
     if (!(m = EXT_CREATE(&EXT_DEFINE_VAR)))
         EXT_INIT_ERROR(LCOV_EXCL_LINE(NULL));
 
+#ifdef Py_GIL_DISABLED
+    /* Free-threaded CPython re-enables the GIL for any module that does not
+     * declare otherwise. This one is safe without it: its only module-level
+     * state is a const table, every call works on its own buffers, and
+     * jsmin() already runs the minifier with the GIL released.
+     */
+    if (PyUnstable_Module_SetGIL(m, Py_MOD_GIL_NOT_USED) < 0)
+        EXT_INIT_ERROR(LCOV_EXCL_LINE(m));
+#endif
+
     EXT_ADD_UNICODE(m, "__author__", "Andr\xe9 Malo", "latin-1");
     EXT_ADD_STRING(m, "__version__", STRINGIFY(EXT_VERSION));
 
