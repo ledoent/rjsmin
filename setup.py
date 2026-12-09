@@ -225,7 +225,13 @@ def do_setup(cext):
         kwargs["ext_modules"] = extensions
 
         cflags = None
-        if _os.environ.get("CFLAGS") is None:
+        # debug.<compiler>.cflags is the maintainer's strict -Werror, coverage-
+        # instrumented build. A git-URL install has the file (the sdist does
+        # not), and with it a warning in Python's own headers silently drops the
+        # C extension. Use it only when asked for.
+        if _os.environ.get("CFLAGS") is None and _os.environ.get(
+            "SETUP_DEBUG_CFLAGS", ""
+        ) not in ("", "0"):
             from distutils import ccompiler as _ccompiler
 
             compiler = _ccompiler.get_default_compiler()
